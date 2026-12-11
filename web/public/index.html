@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Geotrivia</title>
+  <meta name="description" content="Guess flags, capitals, populations and currencies of the world's countries.">
+  <meta name="theme-color" content="#0b3d2e">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Geotrivia home">
+      <img src="favicon.svg" alt="" width="32" height="32">
+      <span>Geo<b>trivia</b></span>
+    </a>
+    <span class="who" id="who" hidden></span>
+  </header>
+
+  <main>
+    <!-- Start -->
+    <section id="start" class="screen">
+      <div class="hero">
+        <h1>How well do you know <em>the world?</em></h1>
+        <p>10 questions. Flags, capitals, populations and currencies of 214 countries.</p>
+      </div>
+
+      <div class="grid">
+        <form id="start-form" class="card setup" autocomplete="off">
+          <label class="field">
+            <span>Your name</span>
+            <input id="name" name="name" maxlength="24" placeholder="e.g. Ana" required>
+          </label>
+
+          <fieldset>
+            <legend>What do you want to guess?</legend>
+            <div class="modes" id="modes">
+              <label class="mode"><input type="radio" name="mode" value="flag" checked>
+                <span><i class="ico">⚑</i><b>Flags</b><small>Spot the right flag</small></span></label>
+              <label class="mode"><input type="radio" name="mode" value="capital">
+                <span><i class="ico">★</i><b>Capitals</b><small>Name the capital city</small></span></label>
+              <label class="mode"><input type="radio" name="mode" value="population">
+                <span><i class="ico">◉</i><b>Population</b><small>Guess how many live there</small></span></label>
+              <label class="mode"><input type="radio" name="mode" value="currency">
+                <span><i class="ico">¤</i><b>Currencies</b><small>Which money is used</small></span></label>
+              <label class="mode wide"><input type="radio" name="mode" value="mixed">
+                <span><i class="ico">✦</i><b>Mixed</b><small>A bit of everything</small></span></label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>How do you want to answer?</legend>
+            <div class="segmented">
+              <label><input type="radio" name="input" value="choice" checked><span>Pick from 4</span></label>
+              <label><input type="radio" name="input" value="typing"><span>Type it <small>+50% points</small></span></label>
+            </div>
+            <p class="hint" id="input-hint" hidden>Currency questions are always multiple choice.</p>
+          </fieldset>
+
+          <button class="btn primary big" type="submit">Start game <kbd>↵</kbd></button>
+          <p class="error" id="start-error" role="alert"></p>
+        </form>
+
+        <aside class="card board">
+          <h2>Leaderboard</h2>
+          <ol id="leaderboard" class="leaders"><li class="muted">Loading…</li></ol>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Game -->
+    <section id="game" class="screen" hidden>
+      <div class="hud">
+        <div class="progress"><div id="progress-bar"></div></div>
+        <div class="stats">
+          <span id="q-count">1 / 10</span>
+          <span id="streak" class="streak" hidden></span>
+          <span><b id="score">0</b> pts</span>
+        </div>
+      </div>
+
+      <div class="card question">
+        <img id="q-flag" class="flag big-flag" alt="Flag of the country in question" hidden>
+        <h2 id="q-prompt"></h2>
+
+        <div id="q-options" class="options"></div>
+
+        <form id="q-form" class="typed" hidden>
+          <input id="q-input" autocomplete="off" spellcheck="false" aria-label="Your answer">
+          <button class="btn primary" type="submit">Answer</button>
+        </form>
+        <p class="hint" id="q-hint"></p>
+
+        <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+        <button id="next" class="btn primary big" type="button" hidden>Next <kbd>↵</kbd></button>
+      </div>
+    </section>
+
+    <!-- Result -->
+    <section id="result" class="screen" hidden>
+      <div class="card result">
+        <p class="eyebrow">Game over</p>
+        <h2 id="r-title"></h2>
+        <div class="big-score"><b id="r-score">0</b><span>points</span></div>
+        <p id="r-detail" class="muted"></p>
+        <div class="actions">
+          <button id="again" class="btn primary big" type="button">Play again <kbd>↵</kbd></button>
+          <button id="change" class="btn ghost big" type="button">Change mode</button>
+        </div>
+      </div>
+      <aside class="card board">
+        <h2 id="board-title-2">Leaderboard</h2>
+        <ol id="leaderboard-2" class="leaders"></ol>
+      </aside>
+    </section>
+  </main>
+
+  <footer>Country data: mledoze/countries · Population: World Bank (2025) · Flags: flagcdn.com</footer>
+</body>
+</html>
