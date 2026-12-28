@@ -30,6 +30,8 @@ cd api && npm install && npm test          # unit tests (they also run inside do
 node scripts/smoke-test.mjs                # end-to-end, against the running stack
 ```
 
+The API unit tests also run in CI (GitHub Actions) on every pull request and on pushes to `main`.
+
 ## Refresh the country data
 
 ```bash
