@@ -63,6 +63,12 @@ The brief asks to store the player's name, so `POST /players` creates the player
 ### D6. Grading and scoring
 - **Choice:** the submitted option value must exactly equal the answer.
 - **Text:** accents, case and punctuation are ignored (`&` counts as "and"). Small typos are forgiven at one edit per 6 letters, so "Untied States" passes but "Austria" does not pass for "Australia". The official name and other known spellings are accepted too ("USA", "Brasil", and so on).
+- **Another country is not a typo:** if the typed text is exactly the name (or a known spelling) of another country, it is wrong, even when it is only one letter away. "Zambia" does not pass for Gambia, nor "Ireland" for Iceland, and the reverse. In capital questions the same goes for other capitals ("Kingston" does not pass for Kingstown, and the reverse). The order is:
+  1. an exact match on an accepted spelling (including lookalike flags, D3) is right;
+  2. an exact match on any other country (or capital) is wrong;
+  3. only then is the typo tolerance applied.
+
+  Spaces are ignored in the exact comparisons, so "Georgetown" and "George Town" still count for each other, even though each is the capital of a different country. The lists of names are built from the cached countries when the answer is graded, so nothing extra is stored per game.
 - **Population (typed):** answers can be written as `45000000`, `45,000,000`, `45m`, `2.5 mil` or `1.4 billion`. A guess within **±20 %** counts as correct.
 - **Population (choice):** the four options are at least 1.5× apart, so two near-equal numbers never compete.
 - **Currencies are always multiple choice,** even in Type-it mode. A typed currency is too ambiguous to grade fairly ("real" or "Brazilian real", "dollar" for which country?). The start screen says so when it applies.
@@ -99,7 +105,7 @@ Every query uses bound parameters, and the browser builds the page with `textCon
 Following the house rule that code names variables and never holds their values, `docker-compose.yml` reads `POSTGRES_PASSWORD` from `.env` and fails with a clear message if it is missing. `.env.example` is the template. The database publishes no host port.
 
 ## Verification done
-- **Unit tests** (`api/src/answers.spec.ts`, run by `npm test` and inside `docker build`): text normalisation, typo tolerance, population parsing, the ±20 % window, and number formatting. 5 of 5 pass.
+- **Unit tests** (`api/src/answers.spec.ts`, run by `npm test` and inside `docker build`): text normalisation, typo tolerance, rejecting another country or capital, population parsing, the ±20 % window, and number formatting. 8 of 8 pass.
 - **End-to-end smoke test** (`scripts/smoke-test.mjs`, run against the live stack through nginx): 81 of 81 checks pass. It covers:
   - every mode in both answer styles
   - 4 distinct options per question

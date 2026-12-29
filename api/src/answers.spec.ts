@@ -16,6 +16,34 @@ test('matchesText accepts alt spellings and small typos only', () => {
   assert.ok(!matchesText('   ', ['Chad']));
 });
 
+// The third argument lists every name the player could mean (all countries, or all capitals).
+const COUNTRIES = ['Gambia', 'Zambia', 'Iceland', 'Ireland', 'United States', 'Chad', 'Romania'];
+const CAPITALS = ['Kingston', 'Kingstown', 'Georgetown', 'George Town', 'Banjul', 'Lusaka'];
+
+test('matchesText rejects the exact name of another country', () => {
+  assert.ok(!matchesText('Zambia', ['Gambia', 'Republic of the Gambia'], COUNTRIES));
+  assert.ok(!matchesText('Gambia', ['Zambia', 'Republic of Zambia'], COUNTRIES));
+  assert.ok(!matchesText('Ireland', ['Iceland', 'Island', 'Republic of Iceland'], COUNTRIES));
+  assert.ok(!matchesText('Iceland', ['Ireland', 'Republic of Ireland'], COUNTRIES));
+  assert.ok(!matchesText('  zambia! ', ['Gambia'], COUNTRIES), 'case and punctuation do not hide the other country');
+});
+
+test('matchesText rejects the exact name of another capital', () => {
+  assert.ok(!matchesText('Kingston', ['Kingstown'], CAPITALS));
+  assert.ok(!matchesText('Kingstown', ['Kingston'], CAPITALS));
+});
+
+test('matchesText still forgives typos, alt spellings, shared flags and George Town', () => {
+  assert.ok(matchesText('Untied States', ['United States', 'USA'], COUNTRIES));
+  assert.ok(matchesText('Gambiaa', ['Gambia'], COUNTRIES), 'a typo that is no other country still passes');
+  assert.ok(matchesText('Republic of the Gambia', ['Gambia', 'Republic of the Gambia'], COUNTRIES));
+  assert.ok(matchesText('Romania', ['Chad', 'Tchad', 'Romania', 'Rumania'], COUNTRIES), 'same flag group');
+  assert.ok(matchesText('Chad', ['Chad', 'Tchad', 'Romania', 'Rumania'], COUNTRIES), 'same flag group');
+  assert.ok(matchesText('Georgetown', ['George Town'], CAPITALS));
+  assert.ok(matchesText('George Town', ['Georgetown'], CAPITALS));
+  assert.ok(matchesText('Kingstn', ['Kingston'], CAPITALS));
+});
+
 test('parsePopulation understands separators and units', () => {
   assert.equal(parsePopulation('45,000,000'), 45_000_000);
   assert.equal(parsePopulation('1.4 billion'), 1_400_000_000);
