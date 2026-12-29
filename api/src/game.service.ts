@@ -57,6 +57,9 @@ interface GameRow {
   finished_at: Date | null;
 }
 
+/** Official name plus every alternative spelling accepted when typing it. */
+const countryNames = (c: Country) => [c.name, ...c.alt_names.split('|').filter(Boolean)];
+
 const pick = <T>(items: readonly T[]): T => items[Math.floor(Math.random() * items.length)];
 const shuffle = <T>(items: T[]): T[] => items
   .map((item) => ({ item, key: Math.random() }))
@@ -86,6 +89,12 @@ export class GameService {
       throw err;
     });
     return this.countries;
+  }
+
+  /** Every name a typed answer of this kind could mean: typing another one exactly is wrong, however close it is. */
+  private async knownNames(kind: Kind): Promise<string[]> {
+    const all = await this.allCountries();
+    return kind === 'capital' ? all.map((c) => c.capital) : all.flatMap(countryNames);
   }
 
   async upsertPlayer(name: string) {
@@ -153,7 +162,7 @@ export class GameService {
         // Any country flying the same (or a lookalike) flag counts as a right typed answer.
         answer = {
           value: c.code,
-          accepted: all.filter((o) => o.flag_group === c.flag_group).flatMap((o) => [o.name, ...o.alt_names.split('|').filter(Boolean)]),
+          accepted: all.filter((o) => o.flag_group === c.flag_group).flatMap(countryNames),
           reveal: { label: c.name, flag: c.code },
         };
         question = typing
@@ -219,7 +228,7 @@ export class GameService {
     const correct =
       question.answerType === 'choice' ? guess === answer.value
       : question.answerType === 'number' ? populationClose(parsePopulation(guess), answer.population!)
-      : matchesText(guess, answer.accepted!);
+      : matchesText(guess, answer.accepted!, await this.knownNames(question.kind));
 
     const points = correct ? (question.answerType === 'choice' ? 100 : 150) + 20 * Math.min(game.streak, 5) : 0;
     const finished = game.answered + 1 >= QUESTIONS_PER_GAME;

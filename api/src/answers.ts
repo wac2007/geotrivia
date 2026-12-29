@@ -23,13 +23,23 @@ export function levenshtein(a: string, b: string): number {
   return prev[b.length];
 }
 
-/** Typed answer matches any accepted spelling, forgiving one typo per 6 letters. */
-export function matchesText(guess: string, accepted: string[]): boolean {
+/** Spaces ignored too, so "Georgetown" and "George Town" are the same name. */
+const squash = (text: string) => normalize(text).replace(/ /g, '');
+
+/**
+ * Typed answer matches any accepted spelling, forgiving one typo per 6 letters.
+ * `known` lists every name of the same kind (all countries, or all capitals): typing
+ * one of those exactly is a different answer, not a typo ("Zambia" is not "Gambia").
+ */
+export function matchesText(guess: string, accepted: string[], known: string[] = []): boolean {
   const g = normalize(guess);
   if (!g) return false;
+  const flat = squash(guess);
+  if (accepted.some((candidate) => squash(candidate) === flat)) return true;
+  if (known.some((name) => squash(name) === flat)) return false;
   return accepted.some((candidate) => {
     const c = normalize(candidate);
-    return c === g || levenshtein(c, g) <= Math.floor(c.length / 6);
+    return levenshtein(c, g) <= Math.floor(c.length / 6);
   });
 }
 
